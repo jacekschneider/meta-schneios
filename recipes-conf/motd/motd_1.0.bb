@@ -7,6 +7,7 @@ SRC_URI += "file://motd"
 
 S = "${UNPACKDIR}"
 
+do_compile[nostamp] = "1"
 do_compile() {
     MOTD_FILE="${UNPACKDIR}/motd"
     {
@@ -26,4 +27,4 @@ do_install() {
     install -m 0644 ${S}/motd ${D}${sysconfdir}/motd
 }
 
-FILES_${PN} = "${sysconfdir}/motd"
+FILES:${PN} += "${sysconfdir}/motd"

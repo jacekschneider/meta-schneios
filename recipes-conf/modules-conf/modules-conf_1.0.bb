@@ -8,9 +8,7 @@ SRC_URI += " \
     file://debug.conf \
 "
 
-FILES:${PN} += " \
-    ${sysconfdir}/* \
-"
+S = "${UNPACKDIR}"
 
 do_install:append() {
     install -d ${D}${sysconfdir}/modules-load.d
@@ -19,3 +17,7 @@ do_install:append() {
     install -d ${D}${sysconfdir}/modprobe.d
     install -m 0644 ${UNPACKDIR}/debug.conf ${D}${sysconfdir}/modprobe.d
 }
+
+FILES:${PN} += " \
+    ${sysconfdir}/* \
+"

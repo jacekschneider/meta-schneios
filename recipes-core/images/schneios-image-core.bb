@@ -8,7 +8,7 @@ IMAGE_INSTALL = "\
     "
 
 ## Device Tree
-IMAGE_INSTALL:append = " custom-overlays"
+IMAGE_INSTALL:append:rpi4-schneios = " custom-overlays"
 
 # rauc
 IMAGE_INSTALL:append = " rauc"
