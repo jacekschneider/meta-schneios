@@ -1,14 +1,16 @@
 <p align="left">
-  <img src="SchneiOS.png" alt="SchneiOS Logo" width="220">
+  <img src="assets/schneios-logo.svg" alt="SchneiOS logo — an angular S inside cyan rings" width="180" height="180">
 </p>
 
-# meta-schneios
+# SchneiOS
 
-## Overview
+**Embedded Linux. Built for your hardware.**
 
-Yocto meta layer containing schneios and board support package configuration.
+SchneiOS is a custom embedded Linux distribution built with Yocto/OpenEmbedded,
+bringing tailored Linux images to hardware across vendors and custom designs
+worldwide, demonstrated on Raspberry Pi and Xilinx platforms.
 
-## License
+Supported platforms are:
 
-This layer is licensed under the GNU GENERAL PUBLIC LICENSE Version 3. See the `LICENSE` file for more details.
-
+- Raspberry Pi 4
+- Zynq-7010-1C
