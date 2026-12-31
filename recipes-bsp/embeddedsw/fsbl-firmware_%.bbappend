@@ -1,37 +1,30 @@
-FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
+FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:${THISDIR}/../../../../embeddedsw:"
 
 SKIP_MSG:zynq = ""
+AS:zynq = "${CC}"
 
-SRC_URI += " \
-    file://lib/sw_apps/zynq_fsbl/src;subdir=${S} \
-    file://lib/sw_apps/zynq_fsbl/misc;subdir=${S} \
-    file://lib/sw_apps/zynq_fsbl/data;subdir=${S} \
-"
+SRC_URI:append:zynq = " file://te-hooks file://zynqberry-schneios-0.0.4.xsa"
 
-do_patch:append() {
+S = "${UNPACKDIR}"
+
+# The generic Zynq makefile uses the zc702 directory for board inputs.
+# Replace its reference-board initialization with the project's hardware export.
+python schneios_install_ps7_init() {
     import os
-    import shutil
+    import zipfile
 
-    misc = os.path.join(
-        d.getVar("S"),
-        "lib/sw_apps/zynq_fsbl/misc"
-    )
-
-    src = os.path.join(misc, "copy_bsp-schneios.sh")
-    dst = os.path.join(misc, "copy_bsp.sh")
-
-    if not os.path.isfile(src):
-        bb.fatal("Modified copy_bsp1.sh not found")
-
-    shutil.copy2(src, dst)
-    os.chmod(dst, 0o755)
+    board = os.path.join(d.getVar("S"), "lib/sw_apps/zynq_fsbl/misc/zc702")
+    archive = os.path.join(d.getVar("UNPACKDIR"), "zynqberry-schneios-0.0.4.xsa")
+    with zipfile.ZipFile(archive) as xsa:
+        dest = os.path.join(board, "ps7_init.c")
+        with open(dest + ".tmp", "wb") as output:
+            output.write(xsa.read("ps7_init.c"))
+        os.replace(dest + ".tmp", dest)
 }
 
-do_configure:append() {
-    FSBL_MAKEFILE="${S}/lib/sw_apps/zynq_fsbl/src/Makefile"
+do_configure[prefuncs] += "${@'schneios_install_ps7_init' if 'zynq' in d.getVar('OVERRIDES').split(':') else ''}"
 
-    sed -i '/^%.o:%.S$/,/^%.o:%.s$/ {
-        s/$(AS) $(CC_FLAGS) $(CFLAGS) $(ECFLAGS)/$(AS) -mcpu=cortex-a9/
-    }' "${FSBL_MAKEFILE}"
+do_configure:append:zynq() {
+    src="${S}/lib/sw_apps/zynq_fsbl/src"
+    install -m 0644 "${UNPACKDIR}"/te-hooks/* "$src/"
 }
-
