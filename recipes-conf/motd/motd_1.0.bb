@@ -5,8 +5,13 @@ SRC_URI = "file://motd"
 S = "${UNPACKDIR}"
 PACKAGE_ARCH = "${MACHINE_ARCH}"
 
-# Release builds can supply a fixed YYYYMMDD value in their configuration.
-SCHNEIOS_BUILD_DATE ?= ""
+# Refresh the banner each build without hashing the changing clock value.
+# A literal release date remains part of the signature and can be cached.
+SCHNEIOS_BUILD_DATE[vardepsexclude] += "DATE"
+python () {
+    if d.getVar("SCHNEIOS_BUILD_DATE", False) == "${DATE}":
+        d.setVarFlag("do_install", "nostamp", "1")
+}
 
 do_configure[noexec] = "1"
 do_compile[noexec] = "1"
