@@ -1,30 +1,35 @@
-DESCRIPTION = "Message of the day recipe"
+SUMMARY = "SchneiOS login banner and build information"
 LICENSE = "CLOSED"
 
-FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
-
-SRC_URI += "file://motd"
-
+SRC_URI = "file://motd"
 S = "${UNPACKDIR}"
+PACKAGE_ARCH = "${MACHINE_ARCH}"
 
-do_compile[nostamp] = "1"
-do_compile() {
-    MOTD_FILE="${UNPACKDIR}/motd"
+# Refresh the banner each build without hashing the changing clock value.
+# A literal release date remains part of the signature and can be cached.
+SCHNEIOS_BUILD_DATE[vardepsexclude] += "DATE"
+python () {
+    if d.getVar("SCHNEIOS_BUILD_DATE", False) == "${DATE}":
+        d.setVarFlag("do_install", "nostamp", "1")
+}
+
+do_configure[noexec] = "1"
+do_compile[noexec] = "1"
+
+do_install() {
+    install -Dm 0644 "${S}/motd" "${D}${sysconfdir}/motd"
     {
         echo ""
         echo "-----------------------------------------"
         echo " Build Information"
         echo "-----------------------------------------"
-        echo "Build Date:       ${DATE}"
+        if [ -n "${SCHNEIOS_BUILD_DATE}" ]; then
+            echo "Build Date:       ${SCHNEIOS_BUILD_DATE}"
+        fi
         echo "Machine:          ${MACHINE}"
         echo "Distro:           ${DISTRO_NAME} ${DISTRO_VERSION}"
         echo "-----------------------------------------"
-    } >> "${MOTD_FILE}"
+    } >> "${D}${sysconfdir}/motd"
 }
 
-do_install() {
-    install -d ${D}${sysconfdir}
-    install -m 0644 ${S}/motd ${D}${sysconfdir}/motd
-}
-
-FILES:${PN} += "${sysconfdir}/motd"
+CONFFILES:${PN} += "${sysconfdir}/motd"
