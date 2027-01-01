@@ -17,7 +17,8 @@ IMAGE_INSTALL:append = " rauc"
 IMAGE_INSTALL:append = " libdrm-tests"
 IMAGE_INSTALL:append = " kmscube"
 
-CORE_IMAGE_EXTRA_INSTALL += "wayland weston"
+CORE_IMAGE_EXTRA_INSTALL += "wayland weston weston-init"
+SYSTEMD_DEFAULT_TARGET = "graphical.target"
 
 # kernel
 ## Store the kernel/modules/devicetree/source in the rootfs partition
