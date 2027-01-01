@@ -29,7 +29,7 @@ IMAGE_INSTALL:remove:qemuarm64 = "kernel-devicetree"
 IMAGE_INSTALL:append = " lcd-show"
 #IMAGE_INSTALL:append = " mcpioexpander"
 #IMAGE_INSTALL:append = " kernel-module-gpio-interrupt"
-IMAGE_INSTALL:append = " tft3-5-display"
+IMAGE_INSTALL:append:rpi4-schneios = " tft3-5-display"
 
 # peripheral libs
 IMAGE_INSTALL:append = " libgpiod libgpiod-tools libcamera"
