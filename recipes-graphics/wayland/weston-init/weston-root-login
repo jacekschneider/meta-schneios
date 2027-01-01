@@ -1,0 +1,11 @@
+#!/bin/sh
+# Weston owns the terminal. Let su handle authentication and load /etc/profile.
+IFS= read -r host < /proc/sys/kernel/hostname || exit 1
+while :; do
+    printf '%s login: ' "$host"
+    IFS= read -r user || exit 0
+    if [ "$user" = root ]; then
+        exec /bin/su - root
+    fi
+    printf 'Enter root to start the administrator shell.\n'
+done
