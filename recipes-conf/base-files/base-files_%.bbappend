@@ -1,3 +1,5 @@
+CONFFILES:${PN}:remove = "${sysconfdir}/motd"
+
 do_install:append() {
     rm -f ${D}${sysconfdir}/motd
 }

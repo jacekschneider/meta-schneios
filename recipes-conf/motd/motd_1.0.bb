@@ -1,30 +1,30 @@
-DESCRIPTION = "Message of the day recipe"
+SUMMARY = "SchneiOS login banner and build information"
 LICENSE = "CLOSED"
 
-FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
-
-SRC_URI += "file://motd"
-
+SRC_URI = "file://motd"
 S = "${UNPACKDIR}"
+PACKAGE_ARCH = "${MACHINE_ARCH}"
 
-do_compile[nostamp] = "1"
-do_compile() {
-    MOTD_FILE="${UNPACKDIR}/motd"
+# Release builds can supply a fixed YYYYMMDD value in their configuration.
+SCHNEIOS_BUILD_DATE ?= ""
+
+do_configure[noexec] = "1"
+do_compile[noexec] = "1"
+
+do_install() {
+    install -Dm 0644 "${S}/motd" "${D}${sysconfdir}/motd"
     {
         echo ""
         echo "-----------------------------------------"
         echo " Build Information"
         echo "-----------------------------------------"
-        echo "Build Date:       ${DATE}"
+        if [ -n "${SCHNEIOS_BUILD_DATE}" ]; then
+            echo "Build Date:       ${SCHNEIOS_BUILD_DATE}"
+        fi
         echo "Machine:          ${MACHINE}"
         echo "Distro:           ${DISTRO_NAME} ${DISTRO_VERSION}"
         echo "-----------------------------------------"
-    } >> "${MOTD_FILE}"
+    } >> "${D}${sysconfdir}/motd"
 }
 
-do_install() {
-    install -d ${D}${sysconfdir}
-    install -m 0644 ${S}/motd ${D}${sysconfdir}/motd
-}
-
-FILES:${PN} += "${sysconfdir}/motd"
+CONFFILES:${PN} += "${sysconfdir}/motd"
