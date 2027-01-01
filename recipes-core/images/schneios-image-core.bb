@@ -22,6 +22,8 @@ CORE_IMAGE_EXTRA_INSTALL += "wayland weston"
 # kernel
 ## Store the kernel/modules/devicetree/source in the rootfs partition
 IMAGE_INSTALL:append = " kernel-devsrc kernel-image kernel-modules kernel-devicetree"
+# QEMU's virt machine supplies its own device tree at boot.
+IMAGE_INSTALL:remove:qemuarm64 = "kernel-devicetree"
 # out of tree kernel modules
 IMAGE_INSTALL:append = " lcd-show"
 #IMAGE_INSTALL:append = " mcpioexpander"
